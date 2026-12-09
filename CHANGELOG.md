@@ -10,7 +10,7 @@
 
 ### Changed
 
-- README 的硬件現況對齊 2026-11 改版：S3 節點 GPIO 直出 PWM（無 PCA9685）、4 × TOF050C 以 XSHUT 改址（無 TCA9548A）、S31 ↔ 節點走 ESP-NOW；並補上 2026-12 作品影片已見實機螢幕、遊戲流程與綠豆對話示範，量測數字仍待補。AGENTS 屏幕列同步標明示範與未驗部分。
+- README 的硬件現況對齊 2026-11 改版：S3 節點 GPIO 直出 PWM（無 PCA9685）、4 × TOF050C 以 XSHUT 改址（無 TCA9548A）、S31 ↔ 節點走 ESP-NOW；並補上 2026-12 作品影片已見實機螢幕、遊戲流程與綠豆對話示範（`docs/issue/issue53/acceptance.md` 註明影片只證明可運行、不代替量測 log），量測數字仍待補。AGENTS 屏幕列同步標明示範與未驗部分。
 
 - **模型重訓（四類，issue #67）**：改用新的擷取包絡資料（卡佔畫面 0.45–1.15、每場景珠光反光、手機 ISP、感測器噪聲）後重訓 12 epoch。已知卡、未見場景 4,698 張：float32 4,696/4,698（macro-F1 0.9995）、`wordless_s31.espdl` 4,692/4,698（macro-F1 0.9977）。擷取包絡八個 regime 全部 ≥0.96，`tight_pearl` 0.993；被點名的 B-14 至 B-19、B-22、B-28 在新 `.espdl` 上每個 regime 4/4（B-19 於 `tight` 為 3/4）。舊模型同一批影像 `tight_pearl` 0.711。
 - **`wordless_s31.espdl` 量化設定**：`tools/quantize_espdl.py` 加 `--bias-correct`、`--equalization`、`--calib-algorithm`、`--calib-extra`、`--normalise`。交付的 `.espdl` 用 1,200 張 0–1 RGB 校準 ＋ cross-layer equalisation ＋ bias correction；冇這兩項時同一份權重 `tight_pearl` 只有 0.928、`held` 0.934。
