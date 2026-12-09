@@ -2,7 +2,7 @@
 
 智分桶 EDU 是一個開發中的環保教育原型：學生透過卡片與物件分類遊戲，認識可回收物、廚餘、有害及其他垃圾。目標是把相機、本機影像分類、4.3 吋畫面、遊戲和四個實體桶連成互動流程；綠豆提供教學引導。
 
-**目前仍在整合階段。** UI 預覽、模型實驗、驅動測試和板級 bring-up 各有獨立成果，但未證明由相機到開蓋的完整流程；實屏、四蓋、實際準確率及整機延遲仍待驗證。
+**目前仍在整合階段。** UI 預覽、模型實驗、驅動測試和板級 bring-up 各有獨立成果。2026-12 的作品介紹影片已見實機螢幕、遊戲流程與綠豆對話在運行；但由相機到開蓋的完整流程、四蓋動作、實際準確率及整機延遲仍未有量測證據。
 
 ## 由這裡開始
 
@@ -11,7 +11,7 @@
 | 實作整機整合 | [Issue 53 整合規劃](docs/issue/issue53/README.md)及 [GitHub issue](https://github.com/Bruiseunderskin/smart-trash-can/issues/53) |
 | 了解現行入口、架構與限制 | [架構](docs/architecture.md)、[文件索引](docs/README.md) |
 | 讀取 YOLO 模型與部署限制 | [模型交接](docs/issue/issue53/model-handoff.md)、[模型與資料唯一來源](models/wordless-padded/README.md) |
-| 預覽畫面 | [LVGL UI 與 SDL 預覽](ui/lvgl/README.md) |
+| 預覽畫面 | [LVGL UI 與 SDL 預覽](ui/lvgl/README.md)、[LVGL Pro 設計專案](ui/lvgl_ui_project/README.md) |
 | 檢查板級 bring-up | [S31 bring-up](firmware/esp32s31/bringup/README.md)、[S3 硬件測試](firmware/esp32s3/README.md) |
 | 進行資料集工作 | [資料來源和隔離規則](data/README.md)、[工具](tools/README.md) |
 | 參與開發 | [開發指南](docs/development.md)、[AGENTS.md](AGENTS.md) |
@@ -27,9 +27,9 @@ GAME 分類目標是本機離線；語音對話有獨立模式邊界。模型結
 
 | 部分 | 現有內容 | 未驗證或待整合 |
 |---|---|---|
-| UI | 800×480 LVGL 教學介面與 SDL 預覽 | 實屏與觸控、遊戲及模型接線 |
+| UI | 800×480 LVGL 教學介面（設計來源為 LVGL Pro 專案）與桌面預覽 | 觸控、實機量測、由相機到開蓋的遊戲及模型接線 |
 | 視覺模型 | YOLO11n-cls 訓練所得 S31 int8 `.espdl` 和標籤 | S31 實機推理、相機前處理一致性、未知物件拒判及現場表現 |
-| 桶蓋 | S3 GPIO 和 PCA9685 獨立測試 | 目標 CDC 節點、四蓋實際動作與整機鏈路 |
+| 桶蓋 | S3 節點 GPIO 直出 PWM 驅動舵機與 4 × TOF050C（XSHUT 改址）獨立測試 | 四蓋實際動作、S31 ↔ S3 ESP-NOW 整機鏈路 |
 | S31 | 板級 bring-up 工程 | 相機整合、codec、上板驗證 |
 | 遊戲／模式 | 契約及設計文件 | 完整狀態機、計分、互鎖與端到端流程 |
 
@@ -58,7 +58,7 @@ GAME 分類目標是本機離線；語音對話有獨立模式邊界。模型結
 
 ## 硬件方向
 
-目標板為 ESP32-S31，目標介面為 4.3 吋 800×480 LVGL；實物型號、顯示及觸控待核對。issue #53 設計以 S31 USB host 連接 S3 CDC 節點，節點使用 PCA9685 和 TCA9548A 接四個 ToF；此拓撲尚未完成整合及實測。既有 S3 GPIO 直接驅動是另一條測試路徑，不能假設與目標節點已接通。接線及量測記錄見[硬件交接表](docs/issue/issue53/hardware-runbook.md)。
+目標板為 ESP32-S31，目標介面為 4.3 吋 800×480 LVGL；實物型號、顯示及觸控待核對。2026-11 硬件改版後，S3 節點以 GPIO 直出 PWM 驅動舵機（無 PCA9685）、4 × TOF050C（VL6180X）以 XSHUT 逐支改址 0x30–0x33（無 TCA9548A）、S31 與節點以 ESP-NOW 通訊（S31 是 host）；此拓撲尚未完成整機實測。舊的 USB CDC／PCA9685／TCA9548A 設計只保留在歷史規劃文件。接線及量測記錄見[硬件交接表](docs/issue/issue53/hardware-runbook.md)。
 
 ## 專案目錄
 
