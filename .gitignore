@@ -49,3 +49,7 @@ __pycache__/
 /models/wordless-padded/wordless_s31.info
 /models/wordless-unknown/wordless_s31.native
 /models/wordless-unknown/wordless_s31.info
+
+# ---- Local deliverables (not in repo) ----
+# Project intro film and its Remotion source; distribute outside git (docs/repo-map.md).
+/video/

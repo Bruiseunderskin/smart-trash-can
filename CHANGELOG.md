@@ -10,6 +10,8 @@
 
 ### Changed
 
+- README 的硬件現況對齊 2026-11 改版：S3 節點 GPIO 直出 PWM（無 PCA9685）、4 × TOF050C 以 XSHUT 改址（無 TCA9548A）、S31 ↔ 節點走 ESP-NOW；並補上 2026-12 作品影片已見實機螢幕、遊戲流程與綠豆對話示範（`docs/issue/issue53/acceptance.md` 註明影片只證明可運行、不代替量測 log），量測數字仍待補。AGENTS 屏幕列同步標明示範與未驗部分。
+
 - **模型重訓（四類，issue #67）**：改用新的擷取包絡資料（卡佔畫面 0.45–1.15、每場景珠光反光、手機 ISP、感測器噪聲）後重訓 12 epoch。已知卡、未見場景 4,698 張：float32 4,696/4,698（macro-F1 0.9995）、`wordless_s31.espdl` 4,692/4,698（macro-F1 0.9977）。擷取包絡八個 regime 全部 ≥0.96，`tight_pearl` 0.993；被點名的 B-14 至 B-19、B-22、B-28 在新 `.espdl` 上每個 regime 4/4（B-19 於 `tight` 為 3/4）。舊模型同一批影像 `tight_pearl` 0.711。
 - **`wordless_s31.espdl` 量化設定**：`tools/quantize_espdl.py` 加 `--bias-correct`、`--equalization`、`--calib-algorithm`、`--calib-extra`、`--normalise`。交付的 `.espdl` 用 1,200 張 0–1 RGB 校準 ＋ cross-layer equalisation ＋ bias correction；冇這兩項時同一份權重 `tight_pearl` 只有 0.928、`held` 0.934。
 - **五類模型（`models/wordless-unknown/`）由新四類模型重新導出**：5,791 張留起場景 float32 5,786（0.9991）、`.espdl` 5,755（macro-F1 0.9939）；空場景 1,093 張拒判 1,090。擷取包絡八個 regime 0.921–0.987，八張被點名卡每 regime 4/4（B-16 於 `tight` 為 3/4）。`tools/add_unknown_row.py` 加 `--unknown-dir`，衍生時唔再需要把 `unknown` 放入四類資料集；`render_none_scenes.py` 產生的空場景改放獨立目錄。
@@ -28,6 +30,8 @@
 - `ui/lvgl_ui_project/README.md` 原本是 LVGL Pro 的空白範本（寫「nothing in it yet」），與實際內容不符。改寫為真實專案指引：說明這是**最新一版設計、由 Figma 同步、UI 的 source of truth**，列出各子目錄誰維護、不要手改生成的 C、如何驗證。
 
 ### Added
+
+- `.gitignore` 加入 `/video/`：作品介紹影片及 Remotion 專案（約 1.6 GB）是本機交付物，按 `docs/repo-map.md` 以 Release asset 發佈，不入 repo。
 
 - `tools/evaluate_capture_stress.py`：把「實拍擷取」拆成八個可重建的 regime（`nominal`／`tight`／`tight_pearl`／`held`／`isp`／`low_light`／`motion`／`jpeg60`），逐 regime 出每類準確率、最差卡與混淆對，低於門檻即 exit 1。不需要實卡，用 seed 重建；用來阻止「訓練分佈內 1.000、實拍塌陷」再發生。
 - `tools/stc_preprocess.py`：模型輸入的唯一來源（center-crop-square → bilinear resize → 0–1 RGB），`run_setb_matrix`、`quantize_espdl`、`evaluate_espdl_native` 共用，杜絕第二個前處理定義。
